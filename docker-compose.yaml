@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: sage_user
+      POSTGRES_PASSWORD: sage_pass
+      POSTGRES_DB: sage_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    depends_on:
+      - db
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=sage_db;Username=sage_user;Password=sage_pass
+    ports:
+      - "5000:5000"
+
+volumes:
+  db_data:
